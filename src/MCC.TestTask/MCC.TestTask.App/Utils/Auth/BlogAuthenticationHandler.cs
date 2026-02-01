@@ -36,7 +36,13 @@ public class BlogAuthenticationHandler : AuthenticationHandler<BlogAuthenticatio
                 ? AuthenticateResult.Fail("Invalid Authorization Header")
                 : AuthenticateResult.NoResult();
 
-        var token = tokens.First()?[7..];
+        var authHeader = tokens.First();
+        var token = authHeader;
+        
+        if (authHeader.StartsWith("Bearer", StringComparison.OrdinalIgnoreCase))
+        {
+            token = authHeader[6..].TrimStart();
+        }
 
         if (string.IsNullOrWhiteSpace(token))
             return validationRequired

@@ -1,6 +1,8 @@
 ﻿using System.Net;
-using MCC.TestTask.App.Features.Tags.Dto;
+using System.Security.Claims;
 using FluentResults.Extensions.AspNetCore;
+using MCC.TestTask.App.Features.Tags.Dto;
+using MCC.TestTask.App.Services.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -27,6 +29,15 @@ public class TagController : ControllerBase
     [ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.BadRequest)]
     public async Task<ActionResult<Guid>> CreateTag([FromBody] CreateTagModel model)
     {
-        return await _tagService.CreateTag(model.Name).ToActionResult();
+        var userIdString = User.FindFirstValue(BlogClaimTypes.UserId);
+
+        if (string.IsNullOrEmpty(userIdString))
+        {
+            return Unauthorized("Пользователь не авторизован");
+        }
+
+        var userId = Guid.Parse(userIdString);
+
+        return await _tagService.CreateTag(model.Name, userId).ToActionResult();
     }
 }
